@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="fr" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronoDates — Smart Date Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind Configuration for Dark Mode & Custom Font -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.25s ease-out',
+                        'slide-up': 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(12px) scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar & subtle transitions */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.6); }
+        
+        /* Hide scrollbar for category pills on mobile while keeping scrollability */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                        <circle cx="12" cy="15" r="2"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-tight leading-none bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300">
+                        ChronoDates
+                    </h1>
+                    <p id="header-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block mt-0.5">
+                        Compteur d'instants & souvenirs
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Actions: Categories, Import/Export, Lang, Theme -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Manage Categories Button -->
+                <button id="btn-open-categories" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-2" title="Gérer les catégories">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                        <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                    </svg>
+                    <span id="txt-manage-types" class="hidden md:inline">Catégories</span>
+                </button>
+
+                <!-- Data Backup Menu Button -->
+                <button id="btn-open-backup" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Sauvegarde JSON (Export / Import)">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </button>
+
+                <!-- Language Toggle -->
+                <button id="btn-toggle-lang" class="px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                    FR
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button id="btn-toggle-theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" aria-label="Theme">
+                    <!-- Sun Icon (shown in dark mode) -->
+                    <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <!-- Moon Icon (shown in light mode) -->
+                    <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        
+        <!-- Top Controls Bar: Add Button, Search & Sort -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <!-- Primary CTA -->
+            <button id="btn-add-date" class="w-full md:w-auto px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span id="txt-add-date">Ajouter une date</span>
+            </button>
+
+            <!-- Search & Sort Controls -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 md:max-w-xl">
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="input-search" placeholder="Rechercher un événement..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition">
+                </div>
+
+                <!-- Sort Dropdown -->
+                <select id="select-sort" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer">
+                    <option value="proximity" id="opt-sort-proximity">Proximité (Aujourd'hui)</option>
+                    <option value="date-asc" id="opt-sort-asc">Date (Plus ancienne)</option>
+                    <option value="date-desc" id="opt-sort-desc">Date (Plus récente)</option>
+                    <option value="name" id="opt-sort-name">Nom (A - Z)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Filter Pills (Categories + Status) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-2 border-b border-slate-200/70 dark:border-slate-800/70">
+            <!-- Category Filter Scrollable Row -->
+            <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Status Filter Tabs -->
+            <div class="flex items-center bg-slate-200/70 dark:bg-slate-800/80 p-1 rounded-xl self-start sm:self-auto shrink-0">
+                <button data-status="all" class="status-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm" id="filter-status-all">Toutes</button>
+                <button data-status="future" class="status-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" id="filter-status-future">À venir</button>
+                <button data-status="past" class="status-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" id="filter-status-past">Passées</button>
+            </div>
+        </div>
+
+        <!-- Dates Grid Container -->
+        <div id="dates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <!-- Date cards injected here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-16 px-4 bg-white dark:bg-slate-900/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 mt-4">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-500 flex items-center justify-center mb-4 text-3xl">
+                📅
+            </div>
+            <h3 id="txt-empty-title" class="text-lg font-bold text-slate-900 dark:text-white mb-1">Aucune date trouvée</h3>
+            <p id="txt-empty-desc" class="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6">
+                Commencez par ajouter un anniversaire, un début de relation ou un événement à venir pour suivre le temps avec précision.
+            </p>
+            <button id="btn-empty-add" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                + Ajouter ma première date
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800/80 py-6 mt-12 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p id="txt-footer-local">🔒 Données stockées 100% localement dans votre navigateur (LocalStorage).</p>
+            <p class="font-medium text-slate-600 dark:text-slate-300">ChronoDates • Open Source</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ADD / EDIT DATE                                              -->
+    <!-- ===================================================================== -->
+    <div id="modal-date" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-slide-up">
+            <div class="flex items-center justify-between mb-5">
+                <h2 id="modal-date-title" class="text-lg font-bold">Ajouter une date</h2>
+                <button class="btn-close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <form id="form-date" class="space-y-4">
+                <input type="hidden" id="date-id">
+                
+                <div>
+                    <label id="lbl-date-name" for="date-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Titre / Événement *</label>
+                    <input type="text" id="date-name" required placeholder="Ex: Anniversaire de Marie, Rencontre..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label id="lbl-date-value" for="date-value" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Date *</label>
+                        <input type="date" id="date-value" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div>
+                        <label id="lbl-date-type" for="date-type" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Catégorie *</label>
+                        <select id="date-type" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label id="lbl-date-note" for="date-note" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Note (Optionnel)</label>
+                    <textarea id="date-note" rows="2" placeholder="Un détail, un lieu, une idée cadeau..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" id="btn-cancel-date" class="btn-close-modal px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Annuler</button>
+                    <button type="submit" id="btn-save-date" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 transition">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: MANAGE CATEGORIES (TYPES)                                    -->
+    <!-- ===================================================================== -->
+    <div id="modal-categories" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-slide-up max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="modal-cat-title" class="text-lg font-bold">Gérer les catégories</h2>
+                <button class="btn-close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Form to Add / Edit a Category -->
+            <form id="form-category" class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/80 mb-4 space-y-3">
+                <input type="hidden" id="cat-id">
+                <div class="flex items-center justify-between">
+                    <span id="lbl-cat-form-mode" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Nouvelle catégorie</span>
+                    <button type="button" id="btn-reset-cat-form" class="hidden text-xs text-slate-500 hover:underline">Annuler l'édition</button>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2.5">
+                    <!-- Emoji Icon Picker -->
+                    <div class="col-span-3 sm:col-span-2">
+                        <label id="lbl-cat-icon" class="block text-[11px] font-medium text-slate-500 mb-1">Icône</label>
+                        <input type="text" id="cat-icon" value="✨" maxlength="4" required class="w-full text-center px-2 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Category Name -->
+                    <div class="col-span-9 sm:col-span-6">
+                        <label id="lbl-cat-name" class="block text-[11px] font-medium text-slate-500 mb-1">Nom</label>
+                        <input type="text" id="cat-name" required placeholder="Ex: Voyage, Sport..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Color Selector -->
+                    <div class="col-span-12 sm:col-span-4">
+                        <label id="lbl-cat-color" class="block text-[11px] font-medium text-slate-500 mb-1">Couleur</label>
+                        <select id="cat-color" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="rose">Rose / Rouge</option>
+                            <option value="indigo">Indigo / Bleu</option>
+                            <option value="emerald">Émeraude / Vert</option>
+                            <option value="amber">Ambre / Orange</option>
+                            <option value="violet">Violet / Pourpre</option>
+                            <option value="cyan">Cyan / Turquoise</option>
+                            <option value="slate">Ardoise / Gris</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Quick Emoji Suggestions -->
+                <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                    <span class="text-[11px] text-slate-400 mr-1">Suggestions:</span>
+                    <button type="button" class="emoji-preset px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🎂</button>
+                    <button type="button" class="emoji-preset px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">❤️</button>
+                    <button type="button" class="emoji-preset px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">✈️</button>
+                    <button type="button" class="emoji-preset px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🎯</button>
+                    <button type="button" class="emoji-preset px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🎉</button>
+                    <button type="button" class="emoji-preset px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">💼</button>
+                    <button type="button" class="emoji-preset px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">👶</button>
+                    <button type="button" class="emoji-preset px-1.5 py-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-sm">🏠</button>
+                </div>
+
+                <button type="submit" id="btn-save-category" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                    + Ajouter la catégorie
+                </button>
+            </form>
+
+            <!-- List of Existing Categories -->
+            <div class="flex-1 overflow-y-auto pr-1 space-y-2" id="categories-list">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: BACKUP / EXPORT / IMPORT JSON                                -->
+    <!-- ===================================================================== -->
+    <div id="modal-backup" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-slide-up">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="modal-backup-title" class="text-lg font-bold">Sauvegarde & Restauration</h2>
+                <button class="btn-close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <p id="txt-backup-desc" class="text-sm text-slate-500 dark:text-slate-400 mb-5">
+                Vos données sont sauvegardées automatiquement dans ce navigateur. Exportez un fichier JSON pour les transférer sur un autre appareil.
+            </p>
+
+            <div class="space-y-3">
+                <button id="btn-export-json" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span id="txt-export-btn">Exporter mes données (.json)</span>
+                </button>
+
+                <label class="w-full py-3 px-4 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-slate-700 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span id="txt-import-btn">Importer un fichier (.json)</span>
+                    <input type="file" id="input-import-json" accept=".json" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: CUSTOM CONFIRMATION DIALOG (Replaces native confirm())       -->
+    <!-- ===================================================================== -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-slide-up">
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white mb-2">Confirmer la suppression</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 dark:text-slate-400 mb-6">Voulez-vous vraiment supprimer cet élément ?</p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="btn-confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Annuler</button>
+                <button id="btn-confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC (ES6+ VANILLA JAVASCRIPT)                           -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * ChronoDates - Complete Client-Side Date & Duration Tracker
+         * Designed for GitHub Pages deployment (Zero build step, LocalStorage persistence).
+         */
+
+        // 1. TRANSLATIONS DICTIONARY (FR / EN)
+        const I18N = {
+            fr: {
+                subtitle: "Compteur d'instants & souvenirs",
+                manageTypes: "Catégories",
+                addDate: "Ajouter une date",
+                searchPlaceholder: "Rechercher un événement...",
+                sortProximity: "Proximité (Aujourd'hui)",
+                sortAsc: "Date (Plus ancienne)",
+                sortDesc: "Date (Plus récente)",
+                sortName: "Nom (A - Z)",
+                filterAll: "Toutes",
+                filterFuture: "À venir",
+                filterPast: "Passées",
+                allCategories: "Toutes",
+                emptyTitle: "Aucune date trouvée",
+                emptyDesc: "Ajoutez un anniversaire, un début de relation ou un événement à venir pour suivre le temps avec précision.",
+                emptyAddBtn: "+ Ajouter ma première date",
+                footerLocal: "🔒 Données stockées 100% localement dans votre navigateur (LocalStorage).",
+                modalAddTitle: "Ajouter une date",
+                modalEditTitle: "Modifier la date",
+                lblDateName: "Titre / Événement *",
+                placeholderDateName: "Ex: Anniversaire, Début relation, Voyage...",
+                lblDateValue: "Date *",
+                lblDateType: "Catégorie *",
+                lblDateNote: "Note (Optionnel)",
+                placeholderDateNote: "Un détail, un lieu, un souvenir...",
+                cancel: "Annuler",
+                save: "Enregistrer",
+                delete: "Supprimer",
+                modalCatTitle: "Gérer les catégories",
+                newCategory: "Nouvelle catégorie",
+                editCategory: "Modifier la catégorie",
+                cancelEdit: "Annuler l'édition",
+                lblCatIcon: "Icône",
+                lblCatName: "Nom",
+                placeholderCatName: "Ex: Voyage, Sport...",
+                lblCatColor: "Couleur",
+                btnAddCategory: "+ Ajouter la catégorie",
+                btnUpdateCategory: "Mettre à jour",
+                modalBackupTitle: "Sauvegarde & Restauration",
+                backupDesc: "Vos données sont sauvegardées automatiquement dans ce navigateur. Exportez un fichier JSON pour les transférer sur un autre appareil.",
+                exportBtn: "Exporter mes données (.json)",
+                importBtn: "Importer un fichier (.json)",
+                confirmDeleteTitle: "Confirmer la suppression",
+                confirmDeleteDate: "Voulez-vous vraiment supprimer cette date ?",
+                confirmDeleteCat: "Supprimer cette catégorie ? Les dates associées basculeront vers 'Autre'.",
+                statusToday: "Aujourd'hui !",
+                statusPast: "Passé",
+                statusFuture: "À venir",
+                prefixPast: "Il y a",
+                prefixFuture: "Dans",
+                todayLabel: "C'est aujourd'hui !",
+                units: {
+                    year: ["an", "ans"],
+                    month: ["mois", "mois"],
+                    day: ["jour", "jours"],
+                    and: "et"
+                },
+                colors: {
+                    rose: "Rose / Rouge",
+                    indigo: "Indigo / Bleu",
+                    emerald: "Émeraude / Vert",
+                    amber: "Ambre / Orange",
+                    violet: "Violet / Pourpre",
+                    cyan: "Cyan / Turquoise",
+                    slate: "Ardoise / Gris"
+                },
+                toastSaved: "Date enregistrée avec succès",
+                toastDeleted: "Date supprimée",
+                toastCatSaved: "Catégorie enregistrée",
+                toastCatDeleted: "Catégorie supprimée",
+                toastCatMinError: "Vous devez conserver au moins une catégorie.",
+                toastExported: "Sauvegarde JSON téléchargée",
+                toastImported: "Données importées avec succès !",
+                toastImportError: "Fichier JSON invalide."
+            },
+            en: {
+                subtitle: "Moments & memories counter",
+                manageTypes: "Categories",
+                addDate: "Add a date",
+                searchPlaceholder: "Search an event...",
+                sortProximity: "Proximity (Today)",
+                sortAsc: "Date (Oldest first)",
+                sortDesc: "Date (Newest first)",
+                sortName: "Name (A - Z)",
+                filterAll: "All",
+                filterFuture: "Upcoming",
+                filterPast: "Past",
+                allCategories: "All",
+                emptyTitle: "No dates found",
+                emptyDesc: "Start by adding a birthday, relationship anniversary, or upcoming milestone to track time accurately.",
+                emptyAddBtn: "+ Add my first date",
+                footerLocal: "🔒 Data stored 100% locally in your browser (LocalStorage).",
+                modalAddTitle: "Add a date",
+                modalEditTitle: "Edit date",
+                lblDateName: "Title / Event *",
+                placeholderDateName: "e.g., Birthday, Relationship start, Trip...",
+                lblDateValue: "Date *",
+                lblDateType: "Category *",
+                lblDateNote: "Note (Optional)",
+                placeholderDateNote: "A detail, location, or memory...",
+                cancel: "Cancel",
+                save: "Save",
+                delete: "Delete",
+                modalCatTitle: "Manage Categories",
+                newCategory: "New Category",
+                editCategory: "Edit Category",
+                cancelEdit: "Cancel edit",
+                lblCatIcon: "Icon",
+                lblCatName: "Name",
+                placeholderCatName: "e.g., Travel, Fitness...",
+                lblCatColor: "Color",
+                btnAddCategory: "+ Add category",
+                btnUpdateCategory: "Update category",
+                modalBackupTitle: "Backup & Restore",
+                backupDesc: "Your data is automatically saved in this browser. Export a JSON file to back up or transfer to another device.",
+                exportBtn: "Export data (.json)",
+                importBtn: "Import file (.json)",
+                confirmDeleteTitle: "Confirm deletion",
+                confirmDeleteDate: "Are you sure you want to delete this date?",
+                confirmDeleteCat: "Delete this category? Associated dates will move to a fallback category.",
+                statusToday: "Today!",
+                statusPast: "Past",
+                statusFuture: "Upcoming",
+                prefixPast: "Elapsed:",
+                prefixFuture: "In",
+                todayLabel: "Happening today!",
+                units: {
+                    year: ["year", "years"],
+                    month: ["month", "months"],
+                    day: ["day", "days"],
+                    and: "and"
+                },
+                colors: {
+                    rose: "Rose / Red",
+                    indigo: "Indigo / Blue",
+                    emerald: "Emerald / Green",
+                    amber: "Amber / Orange",
+                    violet: "Violet / Purple",
+                    cyan: "Cyan / Teal",
+                    slate: "Slate / Gray"
+                },
+                toastSaved: "Date saved successfully",
+                toastDeleted: "Date deleted",
+                toastCatSaved: "Category saved",
+                toastCatDeleted: "Category deleted",
+                toastCatMinError: "You must keep at least one category.",
+                toastExported: "JSON backup downloaded",
+                toastImported: "Data imported successfully!",
+                toastImportError: "Invalid JSON file."
+            }
+        };
+
+        // 2. COLOR PALETTE DEFINITIONS (Tailwind utility mappings)
+        const COLOR_STYLES = {
+            rose:    { badge: "bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300 border-rose-200 dark:border-rose-800/60", dot: "bg-rose-500", border: "border-l-rose-500" },
+            indigo:  { badge: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60", dot: "bg-indigo-500", border: "border-l-indigo-500" },
+            emerald: { badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60", dot: "bg-emerald-500", border: "border-l-emerald-500" },
+            amber:   { badge: "bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800/60", dot: "bg-amber-500", border: "border-l-amber-500" },
+            violet:  { badge: "bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300 border-violet-200 dark:border-violet-800/60", dot: "bg-violet-500", border: "border-l-violet-500" },
+            cyan:    { badge: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950/70 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/60", dot: "bg-cyan-500", border: "border-l-cyan-500" },
+            slate:   { badge: "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700", dot: "bg-slate-500", border: "border-l-slate-500" }
+        };
+
+        // 3. APPLICATION STATE & STORAGE KEYS
+        const STORAGE_KEYS = {
+            DATES: 'chronodates_entries_v1',
+            CATEGORIES: 'chronodates_categories_v1',
+            LANG: 'chronodates_lang_v1',
+            THEME: 'chronodates_theme_v1'
+        };
+
+        let state = {
+            dates: [],
+            categories: [],
+            lang: 'fr',
+            theme: 'system',
+            filterCategory: 'all',
+            filterStatus: 'all',
+            searchQuery: '',
+            sortBy: 'proximity'
+        };
+
+        // 4. INITIALIZATION & DEFAULT SEED DATA
+        function initApp() {
+            // Load Language
+            const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
+            if (savedLang && (savedLang === 'fr' || savedLang === 'en')) {
+                state.lang = savedLang;
+            } else {
+                const browserLang = navigator.language.slice(0, 2);
+                state.lang = browserLang === 'en' ? 'en' : 'fr';
+            }
+
+            // Load Theme
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            if (savedTheme) {
+                state.theme = savedTheme;
+            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                state.theme = 'dark';
+            } else {
+                state.theme = 'light';
+            }
+            applyTheme();
+
+            // Load Categories or seed defaults
+            const savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+            if (savedCats) {
+                state.categories = JSON.parse(savedCats);
+            } else {
+                state.categories = [
+                    { id: 'cat_bday', name: state.lang === 'fr' ? 'Anniversaire' : 'Birthday', icon: '🎂', color: 'rose' },
+                    { id: 'cat_rel', name: state.lang === 'fr' ? 'Début de relation' : 'Relationship Start', icon: '❤️', color: 'violet' },
+                    { id: 'cat_travel', name: state.lang === 'fr' ? 'Voyage' : 'Travel', icon: '✈️', color: 'cyan' },
+                    { id: 'cat_goal', name: state.lang === 'fr' ? 'Objectif' : 'Goal', icon: '🎯', color: 'emerald' },
+                    { id: 'cat_event', name: state.lang === 'fr' ? 'Événement' : 'Event', icon: '🎉', color: 'amber' }
+                ];
+                saveCategories();
+            }
+
+            // Load Dates or seed helpful examples on first visit
+            const savedDates = localStorage.getItem(STORAGE_KEYS.DATES);
+            if (savedDates) {
+                state.dates = JSON.parse(savedDates);
+            } else {
+                const today = new Date();
+                const pastExample = new Date(today.getFullYear() - 2, today.getMonth() - 3, today.getDate());
+                const futureExample = new Date(today.getFullYear(), today.getMonth() + 2, today.getDate() + 12);
+                
+                state.dates = [
+                    {
+                        id: 'demo_1',
+                        name: state.lang === 'fr' ? 'Notre rencontre' : 'Our First Date',
+                        date: formatDateISO(pastExample),
+                        categoryId: 'cat_rel',
+                        note: state.lang === 'fr' ? 'Exemple de date passée modifiable ou supprimable.' : 'Example past date you can edit or delete.'
+                    },
+                    {
+                        id: 'demo_2',
+                        name: state.lang === 'fr' ? 'Prochain grand voyage' : 'Next Big Trip',
+                        date: formatDateISO(futureExample),
+                        categoryId: 'cat_travel',
+                        note: state.lang === 'fr' ? 'Compte à rebours dynamique en mois et jours.' : 'Dynamic countdown in months and days.'
+                    }
+                ];
+                saveDates();
+            }
+
+            bindEvents();
+            updateUITexts();
+            renderAll();
+        }
+
+        // 5. CORE CALENDAR DURATION ALGORITHM (Exact Years, Months, Days)
+        /**
+         * Calculates exact calendar difference between two YYYY-MM-DD dates,
+         * properly accounting for varying month lengths (28/29/30/31) and leap years.
+         */
+        function calculateCalendarDiff(targetDateStr) {
+            const now = new Date();
+            // Normalize today to local midnight to avoid timezone/DST hour shifts
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            
+            const [y, m, d] = targetDateStr.split('-').map(Number);
+            const target = new Date(y, m - 1, d);
+
+            const diffTime = target.getTime() - today.getTime();
+            const totalDaysDiff = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+            if (totalDaysDiff === 0) {
+                return { status: 'today', years: 0, months: 0, days: 0, totalDays: 0 };
+            }
+
+            const isFuture = totalDaysDiff > 0;
+            const start = isFuture ? today : target;
+            const end = isFuture ? target : today;
+
+            let years = end.getFullYear() - start.getFullYear();
+            let months = end.getMonth() - start.getMonth();
+            let days = end.getDate() - start.getDate();
+
+            // Borrow days from the previous month relative to 'end' if days < 0
+            if (days < 0) {
+                months -= 1;
+                // Number of days in the month preceding 'end'
+                const prevMonthLastDay = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+                days += prevMonthLastDay;
+            }
+
+            // Borrow months from years if months < 0
+            if (months < 0) {
+                years -= 1;
+                months += 12;
+            }
+
+            return {
+                status: isFuture ? 'future' : 'past',
+                years,
+                months,
+                days,
+                totalDays: Math.abs(totalDaysDiff)
+            };
+        }
+
+        /**
+         * Formats the { years, months, days } object into natural human-readable text
+         * e.g., "2 jours", "2 mois et 3 jours", "3 ans, 4 mois et 5 jours"
+         */
+        function formatDurationText(diff) {
+            const t = I18N[state.lang];
+            if (diff.status === 'today') {
+                return t.todayLabel;
+            }
+
+            const parts = [];
+            if (diff.years > 0) {
+                const label = diff.years === 1 ? t.units.year[0] : t.units.year[1];
+                parts.push(`${diff.years} ${label}`);
+            }
+            if (diff.months > 0) {
+                const label = diff.months === 1 ? t.units.month[0] : t.units.month[1];
+                parts.push(`${diff.months} ${label}`);
+            }
+            if (diff.days > 0) {
+                const label = diff.days === 1 ? t.units.day[0] : t.units.day[1];
+                parts.push(`${diff.days} ${label}`);
+            }
+
+            if (parts.length === 0) return t.todayLabel;
+            if (parts.length === 1) return parts[0];
+            if (parts.length === 2) return `${parts[0]} ${t.units.and} ${parts[1]}`;
+            return `${parts[0]}, ${parts[1]} ${t.units.and} ${parts[2]}`;
+        }
+
+        // Format YYYY-MM-DD to localized readable date (e.g., "15 déc. 2026" or "Dec 15, 2026")
+        function formatReadableDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            const locale = state.lang === 'fr' ? 'fr-FR' : 'en-US';
+            return dateObj.toLocaleDateString(locale, {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // 6. PERSISTENCE HELPERS
+        function saveDates() {
+            localStorage.setItem(STORAGE_KEYS.DATES, JSON.stringify(state.dates));
+        }
+
+        function saveCategories() {
+            localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            if (state.theme === 'dark') {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+            localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+        }
+
+        // 7. RENDERING FUNCTIONS
+        function renderAll() {
+            renderCategoryFilters();
+            renderDatesGrid();
+            renderCategorySelectOptions();
+            renderCategoriesManagerList();
+        }
+
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            const t = I18N[state.lang];
+
+            let html = `
+                <button data-cat="all" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+                    state.filterCategory === 'all'
+                        ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
+                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                }">
+                    ${t.allCategories} (${state.dates.length})
+                </button>
+            `;
+
+            state.categories.forEach(cat => {
+                const count = state.dates.filter(d => d.categoryId === cat.id).length;
+                const isSelected = state.filterCategory === cat.id;
+                const style = COLOR_STYLES[cat.color] || COLOR_STYLES.slate;
+
+                html += `
+                    <button data-cat="${cat.id}" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${
+                        isSelected
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                            : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    }">
+                        <span>${escapeHTML(cat.icon)}</span>
+                        <span>${escapeHTML(cat.name)}</span>
+                        <span class="opacity-70 text-[11px]">(${count})</span>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            // Attach click listeners to filter pills
+            container.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.filterCategory = btn.dataset.cat;
+                    renderCategoryFilters();
+                    renderDatesGrid();
+                });
+            });
+        }
+
+        function renderDatesGrid() {
+            const grid = document.getElementById('dates-grid');
+            const emptyState = document.getElementById('empty-state');
+            const t = I18N[state.lang];
+
+            // Compute diffs & enrich dates
+            let enriched = state.dates.map(item => {
+                const diff = calculateCalendarDiff(item.date);
+                const category = state.categories.find(c => c.id === item.categoryId) || state.categories[0] || { name: 'Autre', icon: '📅', color: 'slate' };
+                return { ...item, diff, category };
+            });
+
+            // Filter by Category
+            if (state.filterCategory !== 'all') {
+                enriched = enriched.filter(item => item.categoryId === state.filterCategory);
+            }
+
+            // Filter by Status (all / past / future)
+            if (state.filterStatus === 'past') {
+                enriched = enriched.filter(item => item.diff.status === 'past');
+            } else if (state.filterStatus === 'future') {
+                enriched = enriched.filter(item => item.diff.status === 'future' || item.diff.status === 'today');
+            }
+
+            // Filter by Search Query
+            if (state.searchQuery.trim() !== '') {
+                const q = state.searchQuery.toLowerCase();
+                enriched = enriched.filter(item =>
+                    item.name.toLowerCase().includes(q) ||
+                    (item.note && item.note.toLowerCase().includes(q)) ||
+                    item.category.name.toLowerCase().includes(q)
+                );
+            }
+
+            // Sort
+            enriched.sort((a, b) => {
+                if (state.sortBy === 'proximity') {
+                    return a.diff.totalDays - b.diff.totalDays;
+                } else if (state.sortBy === 'date-asc') {
+                    return a.date.localeCompare(b.date);
+                } else if (state.sortBy === 'date-desc') {
+                    return b.date.localeCompare(a.date);
+                } else if (state.sortBy === 'name') {
+                    return a.name.localeCompare(b.name);
+                }
+                return 0;
+            });
+
+            if (enriched.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = enriched.map(item => {
+                const style = COLOR_STYLES[item.category.color] || COLOR_STYLES.slate;
+                const durationText = formatDurationText(item.diff);
+
+                // Status badge & prefix styling
+                let statusBadge = '';
+                let prefixText = '';
+                let counterColor = 'text-slate-900 dark:text-white';
+
+                if (item.diff.status === 'today') {
+                    statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300 animate-pulse">${t.statusToday}</span>`;
+                    counterColor = 'text-amber-600 dark:text-amber-400';
+                } else if (item.diff.status === 'future') {
+                    statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50">${t.statusFuture}</span>`;
+                    prefixText = `<span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-0.5">${t.prefixFuture}</span>`;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">${t.statusPast}</span>`;
+                    prefixText = `<span class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-0.5">${t.prefixPast}</span>`;
+                }
+
+                return `
+                    <article class="group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 border-l-4 ${style.border} p-5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <!-- Top Row: Category Badge & Status -->
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${style.badge}">
+                                    <span>${escapeHTML(item.category.icon)}</span>
+                                    <span>${escapeHTML(item.category.name)}</span>
+                                </span>
+                                ${statusBadge}
+                            </div>
+
+                            <!-- Event Title & Formatted Calendar Date -->
+                            <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-snug mb-1">
+                                ${escapeHTML(item.name)}
+                            </h3>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                <span>${formatReadableDate(item.date)}</span>
+                            </p>
+
+                            <!-- Dynamic Counter Box -->
+                            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
+                                ${prefixText}
+                                <div class="text-lg sm:text-xl font-extrabold tracking-tight ${counterColor}">
+                                    ${durationText}
+                                </div>
+                            </div>
+
+                            ${item.note ? `<p class="mt-3 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 italic">"${escapeHTML(item.note)}"</p>` : ''}
+                        </div>
+
+                        <!-- Card Actions (Edit / Delete) -->
+                        <div class="flex items-center justify-end gap-1 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                            <button onclick="openEditDateModal('${item.id}')" class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition" title="Modifier">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
+                            <button onclick="confirmDeleteDate('${item.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Supprimer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderCategorySelectOptions() {
+            const select = document.getElementById('date-type');
+            select.innerHTML = state.categories.map(cat =>
+                `<option value="${cat.id}">${escapeHTML(cat.icon)} ${escapeHTML(cat.name)}</option>`
+            ).join('');
+        }
+
+        function renderCategoriesManagerList() {
+            const list = document.getElementById('categories-list');
+            list.innerHTML = state.categories.map(cat => {
+                const style = COLOR_STYLES[cat.color] || COLOR_STYLES.slate;
+                const count = state.dates.filter(d => d.categoryId === cat.id).length;
+
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-base border ${style.badge}">
+                                ${escapeHTML(cat.icon)}
+                            </span>
+                            <div>
+                                <div class="font-semibold text-sm text-slate-900 dark:text-white">${escapeHTML(cat.name)}</div>
+                                <div class="text-[11px] text-slate-400">${count} ${state.lang === 'fr' ? 'date(s)' : 'date(s)'}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="editCategory('${cat.id}')" class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
+                            <button type="button" onclick="confirmDeleteCategory('${cat.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 8. BILINGUAL UI SYNCHRONIZATION
+        function updateUITexts() {
+            const t = I18N[state.lang];
+            document.documentElement.lang = state.lang;
+            document.getElementById('btn-toggle-lang').textContent = state.lang.toUpperCase();
+
+            document.getElementById('header-subtitle').textContent = t.subtitle;
+            document.getElementById('txt-manage-types').textContent = t.manageTypes;
+            document.getElementById('txt-add-date').textContent = t.addDate;
+            document.getElementById('input-search').placeholder = t.searchPlaceholder;
+            
+            document.getElementById('opt-sort-proximity').textContent = t.sortProximity;
+            document.getElementById('opt-sort-asc').textContent = t.sortAsc;
+            document.getElementById('opt-sort-desc').textContent = t.sortDesc;
+            document.getElementById('opt-sort-name').textContent = t.sortName;
+
+            document.getElementById('filter-status-all').textContent = t.filterAll;
+            document.getElementById('filter-status-future').textContent = t.filterFuture;
+            document.getElementById('filter-status-past').textContent = t.filterPast;
+
+            document.getElementById('txt-empty-title').textContent = t.emptyTitle;
+            document.getElementById('txt-empty-desc').textContent = t.emptyDesc;
+            document.getElementById('btn-empty-add').textContent = t.emptyAddBtn;
+            document.getElementById('txt-footer-local').textContent = t.footerLocal;
+
+            // Date Modal
+            document.getElementById('lbl-date-name').textContent = t.lblDateName;
+            document.getElementById('date-name').placeholder = t.placeholderDateName;
+            document.getElementById('lbl-date-value').textContent = t.lblDateValue;
+            document.getElementById('lbl-date-type').textContent = t.lblDateType;
+            document.getElementById('lbl-date-note').textContent = t.lblDateNote;
+            document.getElementById('date-note').placeholder = t.placeholderDateNote;
+            document.getElementById('btn-cancel-date').textContent = t.cancel;
+            document.getElementById('btn-save-date').textContent = t.save;
+
+            // Categories Modal
+            document.getElementById('modal-cat-title').textContent = t.modalCatTitle;
+            document.getElementById('lbl-cat-icon').textContent = t.lblCatIcon;
+            document.getElementById('lbl-cat-name').textContent = t.lblCatName;
+            document.getElementById('cat-name').placeholder = t.placeholderCatName;
+            document.getElementById('lbl-cat-color').textContent = t.lblCatColor;
+            document.getElementById('btn-reset-cat-form').textContent = t.cancelEdit;
+
+            const colorSelect = document.getElementById('cat-color');
+            Array.from(colorSelect.options).forEach(opt => {
+                if (t.colors[opt.value]) opt.textContent = t.colors[opt.value];
+            });
+
+            resetCategoryForm();
+
+            // Backup Modal
+            document.getElementById('modal-backup-title').textContent = t.modalBackupTitle;
+            document.getElementById('txt-backup-desc').textContent = t.backupDesc;
+            document.getElementById('txt-export-btn').textContent = t.exportBtn;
+            document.getElementById('txt-import-btn').textContent = t.importBtn;
+
+            // Confirm Modal
+            document.getElementById('confirm-title').textContent = t.confirmDeleteTitle;
+            document.getElementById('btn-confirm-cancel').textContent = t.cancel;
+            document.getElementById('btn-confirm-ok').textContent = t.delete;
+        }
+
+        // 9. MODAL & CRUD CONTROLLERS
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAllModals() {
+            ['modal-date', 'modal-categories', 'modal-backup', 'modal-confirm'].forEach(id => {
+                const modal = document.getElementById(id);
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            });
+        }
+
+        function openAddDateModal() {
+            const t = I18N[state.lang];
+            document.getElementById('modal-date-title').textContent = t.modalAddTitle;
+            document.getElementById('date-id').value = '';
+            document.getElementById('date-name').value = '';
+            document.getElementById('date-value').value = formatDateISO(new Date());
+            document.getElementById('date-note').value = '';
+            if (state.categories.length > 0) {
+                document.getElementById('date-type').value = state.categories[0].id;
+            }
+            openModal('modal-date');
+            setTimeout(() => document.getElementById('date-name').focus(), 50);
+        }
+
+        window.openEditDateModal = function(id) {
+            const item = state.dates.find(d => d.id === id);
+            if (!item) return;
+            const t = I18N[state.lang];
+            document.getElementById('modal-date-title').textContent = t.modalEditTitle;
+            document.getElementById('date-id').value = item.id;
+            document.getElementById('date-name').value = item.name;
+            document.getElementById('date-value').value = item.date;
+            document.getElementById('date-type').value = item.categoryId;
+            document.getElementById('date-note').value = item.note || '';
+            openModal('modal-date');
+        };
+
+        window.confirmDeleteDate = function(id) {
+            const t = I18N[state.lang];
+            showConfirmDialog(t.confirmDeleteDate, () => {
+                state.dates = state.dates.filter(d => d.id !== id);
+                saveDates();
+                renderAll();
+                showToast(t.toastDeleted);
+            });
+        };
+
+        // Category CRUD
+        window.editCategory = function(id) {
+            const cat = state.categories.find(c => c.id === id);
+            if (!cat) return;
+            const t = I18N[state.lang];
+            document.getElementById('cat-id').value = cat.id;
+            document.getElementById('cat-icon').value = cat.icon;
+            document.getElementById('cat-name').value = cat.name;
+            document.getElementById('cat-color').value = cat.color;
+            document.getElementById('lbl-cat-form-mode').textContent = t.editCategory;
+            document.getElementById('btn-save-category').textContent = t.btnUpdateCategory;
+            document.getElementById('btn-reset-cat-form').classList.remove('hidden');
+        };
+
+        function resetCategoryForm() {
+            const t = I18N[state.lang];
+            document.getElementById('cat-id').value = '';
+            document.getElementById('cat-icon').value = '✨';
+            document.getElementById('cat-name').value = '';
+            document.getElementById('cat-color').value = 'indigo';
+            document.getElementById('lbl-cat-form-mode').textContent = t.newCategory;
+            document.getElementById('btn-save-category').textContent = t.btnAddCategory;
+            document.getElementById('btn-reset-cat-form').classList.add('hidden');
+        }
+
+        window.confirmDeleteCategory = function(id) {
+            const t = I18N[state.lang];
+            if (state.categories.length <= 1) {
+                showToast(t.toastCatMinError, 'error');
+                return;
+            }
+            showConfirmDialog(t.confirmDeleteCat, () => {
+                state.categories = state.categories.filter(c => c.id !== id);
+                const fallbackId = state.categories[0].id;
+                state.dates.forEach(d => {
+                    if (d.categoryId === id) d.categoryId = fallbackId;
+                });
+                if (state.filterCategory === id) state.filterCategory = 'all';
+                saveCategories();
+                saveDates();
+                resetCategoryForm();
+                renderAll();
+                showToast(t.toastCatDeleted);
+            });
+        };
+
+        // Custom Confirmation Modal Helper
+        let pendingConfirmCallback = null;
+        function showConfirmDialog(message, onConfirm) {
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            openModal('modal-confirm');
+        }
+
+        // Toast Notification Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 animate-slide-up pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // Security helper to prevent XSS in user inputs
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, match => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[match]));
+        }
+
+        // 10. EVENT LISTENERS BINDING
+        function bindEvents() {
+            // Theme Toggle
+            document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                applyTheme();
+            });
+
+            // Language Toggle
+            document.getElementById('btn-toggle-lang').addEventListener('click', () => {
+                state.lang = state.lang === 'fr' ? 'en' : 'fr';
+                localStorage.setItem(STORAGE_KEYS.LANG, state.lang);
+                updateUITexts();
+                renderAll();
+            });
+
+            // Open Modals
+            document.getElementById('btn-add-date').addEventListener('click', openAddDateModal);
+            document.getElementById('btn-empty-add').addEventListener('click', openAddDateModal);
+            document.getElementById('btn-open-categories').addEventListener('click', () => {
+                resetCategoryForm();
+                openModal('modal-categories');
+            });
+            document.getElementById('btn-open-backup').addEventListener('click', () => openModal('modal-backup'));
+
+            // Close Modals
+            document.querySelectorAll('.btn-close-modal').forEach(btn => {
+                btn.addEventListener('click', closeAllModals);
+            });
+            document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+                pendingConfirmCallback = null;
+                closeAllModals();
+            });
+            document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+                if (pendingConfirmCallback) pendingConfirmCallback();
+                pendingConfirmCallback = null;
+                closeAllModals();
+            });
+
+            // Close modal on backdrop click
+            ['modal-date', 'modal-categories', 'modal-backup', 'modal-confirm'].forEach(id => {
+                document.getElementById(id).addEventListener('click', (e) => {
+                    if (e.target.id === id) closeAllModals();
+                });
+            });
+
+            // Search & Sort
+            document.getElementById('input-search').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderDatesGrid();
+            });
+            document.getElementById('select-sort').addEventListener('change', (e) => {
+                state.sortBy = e.target.value;
+                renderDatesGrid();
+            });
+
+            // Status Filter Tabs
+            document.querySelectorAll('.status-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.filterStatus = btn.dataset.status;
+                    document.querySelectorAll('.status-filter-btn').forEach(b => {
+                        b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+                        b.classList.add('text-slate-600', 'dark:text-slate-400');
+                    });
+                    btn.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+                    renderDatesGrid();
+                });
+            });
+
+            // Date Form Submit (Add or Edit)
+            document.getElementById('form-date').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('date-id').value;
+                const name = document.getElementById('date-name').value.trim();
+                const date = document.getElementById('date-value').value;
+                const categoryId = document.getElementById('date-type').value;
+                const note = document.getElementById('date-note').value.trim();
+
+                if (!name || !date) return;
+
+                if (id) {
+                    const idx = state.dates.findIndex(d => d.id === id);
+                    if (idx !== -1) {
+                        state.dates[idx] = { ...state.dates[idx], name, date, categoryId, note };
+                    }
+                } else {
+                    state.dates.push({
+                        id: 'date_' + Date.now(),
+                        name,
+                        date,
+                        categoryId,
+                        note
+                    });
+                }
+
+                saveDates();
+                closeAllModals();
+                renderAll();
+                showToast(I18N[state.lang].toastSaved);
+            });
+
+            // Category Form Submit (Add or Edit)
+            document.getElementById('form-category').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('cat-id').value;
+                const icon = document.getElementById('cat-icon').value.trim() || '📌';
+                const name = document.getElementById('cat-name').value.trim();
+                const color = document.getElementById('cat-color').value;
+
+                if (!name) return;
+
+                if (id) {
+                    const idx = state.categories.findIndex(c => c.id === id);
+                    if (idx !== -1) {
+                        state.categories[idx] = { ...state.categories[idx], icon, name, color };
+                    }
+                } else {
+                    state.categories.push({
+                        id: 'cat_' + Date.now(),
+                        icon,
+                        name,
+                        color
+                    });
+                }
+
+                saveCategories();
+                resetCategoryForm();
+                renderAll();
+                showToast(I18N[state.lang].toastCatSaved);
+            });
+
+            document.getElementById('btn-reset-cat-form').addEventListener('click', resetCategoryForm);
+
+            // Emoji presets in category form
+            document.querySelectorAll('.emoji-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('cat-icon').value = btn.textContent;
+                });
+            });
+
+            // Export JSON
+            document.getElementById('btn-export-json').addEventListener('click', () => {
+                const payload = {
+                    app: 'ChronoDates',
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    categories: state.categories,
+                    dates: state.dates
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `chronodates-backup-${formatDateISO(new Date())}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast(I18N[state.lang].toastExported);
+            });
+
+            // Import JSON
+            document.getElementById('input-import-json').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        if (Array.isArray(data.dates) && Array.isArray(data.categories)) {
+                            state.categories = data.categories;
+                            state.dates = data.dates;
+                            saveCategories();
+                            saveDates();
+                            renderAll();
+                            closeAllModals();
+                            showToast(I18N[state.lang].toastImported);
+                        } else {
+                            throw new Error('Invalid schema');
+                        }
+                    } catch (err) {
+                        showToast(I18N[state.lang].toastImportError, 'error');
+                    }
+                    e.target.value = '';
+                };
+                reader.readAsText(file);
+            });
+
+            // Automatic refresh at midnight if the tab stays open overnight
+            setInterval(() => {
+                renderDatesGrid();
+            }, 60000);
+        }
+
+        // Boot application
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
