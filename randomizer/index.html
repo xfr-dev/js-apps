@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Randomizer</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-text: #3730a3;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.16);
+      --transition: 0.18s ease;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    /* Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.5);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Language Switcher */
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--transition);
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card + .card { margin-top: 18px; }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 4px 0 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Forms */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .form-row .field { margin-bottom: 0; }
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    input[type="text"], input[type="search"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.94rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .field-error {
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 500;
+      min-height: 1em;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-lg { padding: 14px 28px; font-size: 1.05rem; border-radius: 12px; }
+
+    /* Proposal Hero */
+    .proposal-hero {
+      text-align: center;
+      padding: 36px 24px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .proposal-stage {
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      margin: 22px auto;
+      max-width: 680px;
+      border-radius: 16px;
+      background: var(--surface-alt);
+      border: 2px dashed var(--border-strong);
+      transition: all 0.25s ease;
+    }
+    .proposal-stage.has-result {
+      background: var(--primary-soft);
+      border: 2px solid #c7d2fe;
+      box-shadow: 0 12px 30px -12px rgba(79, 70, 229, 0.25);
+    }
+    .proposal-stage.rolling .proposal-result-main {
+      opacity: 0.6;
+      filter: blur(0.4px);
+    }
+    .proposal-stage.reveal {
+      animation: popReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popReveal {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      60% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .proposal-breadcrumb {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary-text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .proposal-result-main {
+      font-size: clamp(1.5rem, 3.6vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin: 0;
+    }
+    .proposal-empty-text {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 420px;
+    }
+    .proposal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      max-width: 520px;
+      margin: 22px auto 0;
+      text-align: left;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-cat { background: var(--primary-soft); color: var(--primary-text); }
+    .badge-sub { background: #f1f5f9; color: #334155; }
+    .badge-parent { background: var(--warning-soft); color: var(--warning); }
+    .badge-done { background: var(--success-soft); color: var(--success); }
+
+    /* Lists / Tables */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex-wrap: wrap;
+    }
+    .list-item.is-child {
+      margin-left: 28px;
+      background: var(--surface);
+      border-left: 3px solid #c7d2fe;
+    }
+    @media (max-width: 600px) {
+      .list-item.is-child { margin-left: 16px; }
+    }
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .item-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* History */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .history-time {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Stats strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: popReveal 0.2s ease;
+    }
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .modal-close:hover { background: var(--surface-alt); color: var(--text); }
+    .modal-body { padding: 20px 22px; }
+    .modal-footer {
+      padding: 14px 22px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 80;
+      max-width: min(380px, calc(100vw - 40px));
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.22s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toast.success { background: #065f46; }
+    .toast.error { background: #991b1b; }
+    .toast.warning { background: #92400e; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Import drop area */
+    .drop-zone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 24px;
+      text-align: center;
+      background: var(--surface-alt);
+      margin-bottom: 14px;
+    }
+    .drop-zone input[type="file"] { margin-top: 10px; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">Randomizer</h1>
+          <p class="brand-sub" data-i18n="appSubtitle">Tirage au sort intelligent sans répétition</p>
+        </div>
+      </div>
+
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn" data-lang="fr">FR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <nav class="nav-wrap" role="tablist">
+      <button type="button" class="nav-tab active" data-tab="propose" role="tab">
+        🎲 <span data-i18n="tabPropose">Tirer au sort</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="items" role="tab">
+        📋 <span data-i18n="tabItems">Éléments</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="categories" role="tab">
+        🏷️ <span data-i18n="tabCategories">Catégories</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="data" role="tab">
+        💾 <span data-i18n="tabData">Données</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: PROPOSAL -->
+    <section id="tab-propose" class="tab-panel active">
+      <div class="proposal-hero">
+        <div class="form-row" style="max-width: 560px; margin: 0 auto;">
+          <div class="field" style="text-align: left;">
+            <label for="proposeCategory" data-i18n="selectCategoryLabel">Catégorie *</label>
+            <select id="proposeCategory"></select>
+          </div>
+          <div class="field" style="text-align: left;">
+            <label for="proposeSubcategory" data-i18n="selectSubcategoryLabel">Sous-catégorie (optionnel)</label>
+            <select id="proposeSubcategory"></select>
+          </div>
+        </div>
+
+        <div id="proposalStage" class="proposal-stage">
+          <div id="proposalContent" class="proposal-empty-text" data-i18n="proposalPrompt">
+            Sélectionnez une catégorie puis cliquez sur « Proposer ».
+          </div>
+        </div>
+
+        <div class="proposal-actions">
+          <button type="button" id="btnPropose" class="btn btn-primary btn-lg" disabled>
+            🎲 <span data-i18n="btnPropose">Proposer un élément</span>
+          </button>
+          <button type="button" id="btnResetCycle" class="btn btn-secondary" disabled>
+            🔄 <span data-i18n="btnResetCycle">Réinitialiser le cycle</span>
+          </button>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap" style="display: none;">
+          <div class="progress-meta">
+            <span id="progressText">0 / 0</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" data-i18n="historyTitle">Historique des propositions</h2>
+            <p class="card-desc" data-i18n="historyDesc">Derniers éléments tirés au sort dans cette application.</p>
+          </div>
+          <button type="button" id="btnClearHistory" class="btn btn-secondary btn-sm">
+            <span data-i18n="btnClearHistory">Effacer l'historique</span>
+          </button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ITEMS -->
+    <section id="tab-items" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" data-i18n="itemsTitle">Gestion des éléments</h2>
+            <p class="card-desc" data-i18n="itemsDesc">Créez des éléments simples ou des groupes parents contenant des sous-éléments.</p>
+          </div>
+          <button type="button" id="btnAddItem" class="btn btn-primary">
+            + <span data-i18n="btnAddItem">Nouvel élément</span>
+          </button>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="filterItemSearch" data-i18n="filterSearch">Recherche</label>
+            <input type="search" id="filterItemSearch" data-i18n-placeholder="searchPlaceholder" placeholder="Rechercher..." />
+          </div>
+          <div class="field">
+            <label for="filterItemCategory" data-i18n="filterCategory">Catégorie</label>
+            <select id="filterItemCategory"></select>
+          </div>
+          <div class="field">
+            <label for="filterItemSubcategory" data-i18n="filterSubcategory">Sous-catégorie</label>
+            <select id="filterItemSubcategory"></select>
+          </div>
+          <div class="field">
+            <label for="filterItemType" data-i18n="filterType">Type</label>
+            <select id="filterItemType">
+              <option value="all" data-i18n="optAll">Tous</option>
+              <option value="parent" data-i18n="optParentsOnly">Parents uniquement</option>
+              <option value="leaf" data-i18n="optLeafOnly">Éléments finaux</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="itemsList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CATEGORIES & SUBCATEGORIES -->
+    <section id="tab-categories" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-i18n="categoriesTitle">Catégories</h2>
+              <p class="card-desc" data-i18n="categoriesDesc">Ex. Activités, Repas, Jeux…</p>
+            </div>
+            <button type="button" id="btnAddCategory" class="btn btn-primary btn-sm">
+              + <span data-i18n="btnAdd">Ajouter</span>
+            </button>
+          </div>
+          <div id="categoriesList" class="list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" data-i18n="subcategoriesTitle">Sous-catégories</h2>
+              <p class="card-desc" data-i18n="subcategoriesDesc">Rattachées à une catégorie parente.</p>
+            </div>
+            <button type="button" id="btnAddSubcategory" class="btn btn-primary btn-sm">
+              + <span data-i18n="btnAdd">Ajouter</span>
+            </button>
+          </div>
+          <div id="subcategoriesList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA IMPORT / EXPORT -->
+    <section id="tab-data" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" data-i18n="dataTitle">Données &amp; Sauvegarde JSON</h2>
+            <p class="card-desc" data-i18n="dataDesc">Toutes vos données sont stockées localement dans votre navigateur (IndexedDB).</p>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="dataStats"></div>
+
+        <div class="grid-2">
+          <div class="card" style="box-shadow: none; background: var(--surface-alt);">
+            <h3 class="card-title" style="margin-bottom: 6px;" data-i18n="exportTitle">Exporter en JSON</h3>
+            <p class="card-desc" style="margin-bottom: 14px;" data-i18n="exportDesc">Téléchargez une sauvegarde complète (catégories, sous-catégories, éléments et historique).</p>
+            <button type="button" id="btnExportJson" class="btn btn-primary">
+              ⬇️ <span data-i18n="btnExport">Exporter JSON</span>
+            </button>
+          </div>
+
+          <div class="card" style="box-shadow: none; background: var(--surface-alt);">
+            <h3 class="card-title" style="margin-bottom: 6px;" data-i18n="importTitle">Importer depuis JSON</h3>
+            <p class="card-desc" style="margin-bottom: 14px;" data-i18n="importDesc">Restaurez ou fusionnez une sauvegarde JSON existante.</p>
+            <div class="drop-zone">
+              <div data-i18n="chooseJsonFile">Sélectionnez un fichier .json</div>
+              <input type="file" id="importFileInput" accept=".json,application/json" />
+            </div>
+            <div class="field">
+              <label for="importMode" data-i18n="importModeLabel">Mode d'importation</label>
+              <select id="importMode">
+                <option value="replace" data-i18n="importReplace">Remplacer toutes les données</option>
+                <option value="merge" data-i18n="importMerge">Fusionner avec les données existantes</option>
+              </select>
+            </div>
+            <button type="button" id="btnImportJson" class="btn btn-secondary">
+              ⬆️ <span data-i18n="btnImport">Importer JSON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ITEM -->
+  <div id="itemModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="itemModalTitle" class="modal-title"></h3>
+        <button type="button" class="modal-close" data-close="itemModal">&times;</button>
+      </div>
+      <form id="itemForm">
+        <div class="modal-body">
+          <input type="hidden" id="itemId" />
+          <div class="field">
+            <label for="itemName" data-i18n="itemNameLabel">Nom *</label>
+            <input type="text" id="itemName" required />
+            <div class="field-error" id="itemNameError"></div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="itemCategory" data-i18n="categoryLabel">Catégorie *</label>
+              <select id="itemCategory" required></select>
+            </div>
+            <div class="field">
+              <label for="itemSubcategory" data-i18n="subcategoryLabel">Sous-catégorie</label>
+              <select id="itemSubcategory"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="checkbox-row" for="itemIsParent">
+              <input type="checkbox" id="itemIsParent" />
+              <div>
+                <div style="font-weight: 600;" data-i18n="isParentLabel">Est un élément parent (groupe)</div>
+                <div class="hint" data-i18n="isParentHint">Ne sera jamais proposé directement ; l'application choisira parmi ses enfants.</div>
+              </div>
+            </label>
+          </div>
+          <div class="field">
+            <label for="itemParent" data-i18n="parentItemLabel">Élément parent (optionnel)</label>
+            <select id="itemParent"></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="itemModal" data-i18n="btnCancel">Annuler</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CATEGORY -->
+  <div id="categoryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="categoryModalTitle" class="modal-title"></h3>
+        <button type="button" class="modal-close" data-close="categoryModal">&times;</button>
+      </div>
+      <form id="categoryForm">
+        <div class="modal-body">
+          <input type="hidden" id="categoryId" />
+          <div class="field">
+            <label for="categoryName" data-i18n="categoryNameLabel">Nom de la catégorie *</label>
+            <input type="text" id="categoryName" required />
+            <div class="field-error" id="categoryNameError"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="categoryModal" data-i18n="btnCancel">Annuler</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SUBCATEGORY -->
+  <div id="subcategoryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="subcategoryModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="subcategoryModalTitle" class="modal-title"></h3>
+        <button type="button" class="modal-close" data-close="subcategoryModal">&times;</button>
+      </div>
+      <form id="subcategoryForm">
+        <div class="modal-body">
+          <input type="hidden" id="subcategoryId" />
+          <div class="field">
+            <label for="subcategoryCategory" data-i18n="categoryLabel">Catégorie parente *</label>
+            <select id="subcategoryCategory" required></select>
+          </div>
+          <div class="field">
+            <label for="subcategoryName" data-i18n="subcategoryNameLabel">Nom de la sous-catégorie *</label>
+            <input type="text" id="subcategoryName" required />
+            <div class="field-error" id="subcategoryNameError"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="subcategoryModal" data-i18n="btnCancel">Annuler</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 id="confirmTitle" class="modal-title"></h3>
+        <button type="button" class="modal-close" data-close="confirmModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin: 0; color: var(--text-muted);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="confirmModal" data-i18n="btnCancel">Annuler</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger" data-i18n="btnDelete">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================= I18N (FR / EN) ================= */
+      const I18N = {
+        fr: {
+          appTitle: 'Randomizer',
+          appSubtitle: 'Tirage au sort intelligent sans répétition',
+          tabPropose: 'Tirer au sort',
+          tabItems: 'Éléments',
+          tabCategories: 'Catégories',
+          tabData: 'Données',
+          selectCategoryLabel: 'Catégorie *',
+          selectSubcategoryLabel: 'Sous-catégorie (optionnel)',
+          allSubcategories: 'Toutes les sous-catégories',
+          chooseCategoryOption: '-- Choisir une catégorie --',
+          noneOption: '-- Aucune --',
+          proposalPrompt: 'Sélectionnez une catégorie puis cliquez sur « Proposer ».',
+          noEligibleItems: 'Aucun élément final disponible dans cette sélection.',
+          btnPropose: 'Proposer un élément',
+          btnResetCycle: 'Réinitialiser le cycle',
+          progressLabel: '{done} / {total} proposés dans ce cycle',
+          historyTitle: 'Historique des propositions',
+          historyDesc: 'Derniers éléments tirés au sort dans cette application.',
+          btnClearHistory: "Effacer l'historique",
+          emptyHistory: 'Aucune proposition enregistrée pour le moment.',
+          itemsTitle: 'Gestion des éléments',
+          itemsDesc: 'Créez des éléments simples ou des groupes parents contenant des sous-éléments.',
+          btnAddItem: 'Nouvel élément',
+          btnAdd: 'Ajouter',
+          filterSearch: 'Recherche',
+          searchPlaceholder: 'Rechercher...',
+          filterCategory: 'Catégorie',
+          filterSubcategory: 'Sous-catégorie',
+          filterType: 'Type',
+          optAll: 'Tous',
+          optParentsOnly: 'Parents uniquement',
+          optLeafOnly: 'Éléments finaux',
+          emptyItems: 'Aucun élément ne correspond aux filtres.',
+          categoriesTitle: 'Catégories',
+          categoriesDesc: 'Ex. Activités, Repas, Jeux…',
+          subcategoriesTitle: 'Sous-catégories',
+          subcategoriesDesc: 'Rattachées à une catégorie parente.',
+          emptyCategories: 'Aucune catégorie pour le moment.',
+          emptySubcategories: 'Aucune sous-catégorie pour le moment.',
+          dataTitle: 'Données & Sauvegarde JSON',
+          dataDesc: 'Toutes vos données sont stockées localement dans votre navigateur (IndexedDB).',
+          exportTitle: 'Exporter en JSON',
+          exportDesc: 'Téléchargez une sauvegarde complète (catégories, sous-catégories, éléments et historique).',
+          btnExport: 'Exporter JSON',
+          importTitle: 'Importer depuis JSON',
+          importDesc: 'Restaurez ou fusionnez une sauvegarde JSON existante.',
+          chooseJsonFile: 'Sélectionnez un fichier .json',
+          importModeLabel: "Mode d'importation",
+          importReplace: 'Remplacer toutes les données',
+          importMerge: 'Fusionner avec les données existantes',
+          btnImport: 'Importer JSON',
+          statCategories: 'Catégories',
+          statSubcategories: 'Sous-catégories',
+          statItems: 'Éléments totaux',
+          statParents: 'Groupes parents',
+          itemNameLabel: 'Nom *',
+          categoryLabel: 'Catégorie *',
+          subcategoryLabel: 'Sous-catégorie',
+          isParentLabel: 'Est un élément parent (groupe)',
+          isParentHint: "Ne sera jamais proposé directement ; l'application choisira parmi ses enfants.",
+          parentItemLabel: 'Élément parent (optionnel)',
+          categoryNameLabel: 'Nom de la catégorie *',
+          subcategoryNameLabel: 'Nom de la sous-catégorie *',
+          btnCancel: 'Annuler',
+          btnSave: 'Enregistrer',
+          btnEdit: 'Modifier',
+          btnDelete: 'Supprimer',
+          badgeParent: 'Parent',
+          badgeProposed: 'Déjà proposé',
+          badgeNoChildren: 'Aucun enfant',
+          modalAddItem: 'Ajouter un élément',
+          modalEditItem: 'Modifier un élément',
+          modalAddCategory: 'Ajouter une catégorie',
+          modalEditCategory: 'Modifier une catégorie',
+          modalAddSubcategory: 'Ajouter une sous-catégorie',
+          modalEditSubcategory: 'Modifier une sous-catégorie',
+          confirmDeleteTitle: 'Confirmer la suppression',
+          confirmDeleteCategory: 'Supprimer la catégorie « {name} » ainsi que ses sous-catégories et éléments associés ?',
+          confirmDeleteSubcategory: 'Supprimer la sous-catégorie « {name} » ? Les éléments liés seront détachés.',
+          confirmDeleteItem: 'Supprimer l\'élément « {name} » ? Les enfants éventuels seront détachés.',
+          confirmClearHistory: 'Effacer tout l\'historique des propositions ?',
+          toastSaved: 'Enregistré avec succès.',
+          toastDeleted: 'Supprimé avec succès.',
+          toastCycleReset: 'Le cycle a été réinitialisé.',
+          toastCycleComplete: 'Tous les éléments ont été proposés ! Nouveau cycle démarré.',
+          toastExportSuccess: 'Export JSON téléchargé.',
+          toastImportSuccess: 'Importation JSON réussie.',
+          toastImportInvalid: 'Fichier JSON invalide.',
+          toastSelectFile: 'Veuillez sélectionner un fichier JSON.',
+          toastNeedCategory: 'Veuillez d\'abord créer une catégorie.',
+          errRequired: 'Ce champ est requis.',
+          errInvalidParent: 'Un élément ne peut pas être son propre parent.'
+        },
+        en: {
+          appTitle: 'Randomizer',
+          appSubtitle: 'Smart random picker without repeats',
+          tabPropose: 'Randomize',
+          tabItems: 'Items',
+          tabCategories: 'Categories',
+          tabData: 'Data',
+          selectCategoryLabel: 'Category *',
+          selectSubcategoryLabel: 'Subcategory (optional)',
+          allSubcategories: 'All subcategories',
+          chooseCategoryOption: '-- Choose a category --',
+          noneOption: '-- None --',
+          proposalPrompt: 'Select a category and click "Propose".',
+          noEligibleItems: 'No eligible items available in this selection.',
+          btnPropose: 'Propose an item',
+          btnResetCycle: 'Reset cycle',
+          progressLabel: '{done} / {total} items proposed in this cycle',
+          historyTitle: 'Proposal History',
+          historyDesc: 'Recent items randomly picked in this app.',
+          btnClearHistory: 'Clear history',
+          emptyHistory: 'No proposals recorded yet.',
+          itemsTitle: 'Manage Items',
+          itemsDesc: 'Create simple items or parent groups containing child items.',
+          btnAddItem: 'New item',
+          btnAdd: 'Add',
+          filterSearch: 'Search',
+          searchPlaceholder: 'Search...',
+          filterCategory: 'Category',
+          filterSubcategory: 'Subcategory',
+          filterType: 'Type',
+          optAll: 'All',
+          optParentsOnly: 'Parents only',
+          optLeafOnly: 'Leaf items',
+          emptyItems: 'No items match the current filters.',
+          categoriesTitle: 'Categories',
+          categoriesDesc: 'E.g. Activities, Meals, Games…',
+          subcategoriesTitle: 'Subcategories',
+          subcategoriesDesc: 'Linked to a parent category.',
+          emptyCategories: 'No categories yet.',
+          emptySubcategories: 'No subcategories yet.',
+          dataTitle: 'Data & JSON Backup',
+          dataDesc: 'All your data is stored locally in your browser (IndexedDB).',
+          exportTitle: 'Export to JSON',
+          exportDesc: 'Download a full backup (categories, subcategories, items, and history).',
+          btnExport: 'Export JSON',
+          importTitle: 'Import from JSON',
+          importDesc: 'Restore or merge an existing JSON backup.',
+          chooseJsonFile: 'Select a .json file',
+          importModeLabel: 'Import mode',
+          importReplace: 'Replace all data',
+          importMerge: 'Merge with existing data',
+          btnImport: 'Import JSON',
+          statCategories: 'Categories',
+          statSubcategories: 'Subcategories',
+          statItems: 'Total items',
+          statParents: 'Parent groups',
+          itemNameLabel: 'Name *',
+          categoryLabel: 'Category *',
+          subcategoryLabel: 'Subcategory',
+          isParentLabel: 'Is a parent item (group)',
+          isParentHint: 'Will never be proposed directly; the app picks from its children.',
+          parentItemLabel: 'Parent item (optional)',
+          categoryNameLabel: 'Category name *',
+          subcategoryNameLabel: 'Subcategory name *',
+          btnCancel: 'Cancel',
+          btnSave: 'Save',
+          btnEdit: 'Edit',
+          btnDelete: 'Delete',
+          badgeParent: 'Parent',
+          badgeProposed: 'Already proposed',
+          badgeNoChildren: 'No children',
+          modalAddItem: 'Add an item',
+          modalEditItem: 'Edit item',
+          modalAddCategory: 'Add a category',
+          modalEditCategory: 'Edit category',
+          modalAddSubcategory: 'Add a subcategory',
+          modalEditSubcategory: 'Edit subcategory',
+          confirmDeleteTitle: 'Confirm deletion',
+          confirmDeleteCategory: 'Delete category "{name}" along with its subcategories and items?',
+          confirmDeleteSubcategory: 'Delete subcategory "{name}"? Linked items will be detached.',
+          confirmDeleteItem: 'Delete item "{name}"? Any child items will be detached.',
+          confirmClearHistory: 'Clear the entire proposal history?',
+          toastSaved: 'Saved successfully.',
+          toastDeleted: 'Deleted successfully.',
+          toastCycleReset: 'The cycle has been reset.',
+          toastCycleComplete: 'All items have been proposed! Starting a new cycle.',
+          toastExportSuccess: 'JSON export downloaded.',
+          toastImportSuccess: 'JSON imported successfully.',
+          toastImportInvalid: 'Invalid JSON file.',
+          toastSelectFile: 'Please select a JSON file.',
+          toastNeedCategory: 'Please create a category first.',
+          errRequired: 'This field is required.',
+          errInvalidParent: 'An item cannot be its own parent.'
+        }
+      };
+
+      const DB_NAME = 'RandomizerDB';
+      const DB_VERSION = 1;
+
+      const state = {
+        lang: localStorage.getItem('randomizer_lang') === 'en' ? 'en' : 'fr',
+        categories: [],
+        subcategories: [],
+        items: [],
+        history: [],
+        cycles: {}, // key -> array of proposed leaf item ids
+        selectedCatId: '',
+        selectedSubId: '',
+        lastProposal: null,
+        confirmCallback: null
+      };
+
+      let db = null;
+
+      function t(key, vars = {}) {
+        let str = (I18N[state.lang] && I18N[state.lang][key]) || I18N.fr[key] || key;
+        Object.keys(vars).forEach((k) => {
+          str = str.replaceAll(`{${k}}`, vars[k]);
+        });
+        return str;
+      }
+
+      function uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      /* ================= INDEXEDDB ================= */
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains('categories')) {
+              database.createObjectStore('categories', { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains('subcategories')) {
+              database.createObjectStore('subcategories', { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains('items')) {
+              database.createObjectStore('items', { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains('proposalHistory')) {
+              database.createObjectStore('proposalHistory', { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains('settings')) {
+              database.createObjectStore('settings', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbGetAll(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbPut(storeName, record) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function dbDelete(storeName, key) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function dbClear(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function saveCycles() {
+        await dbPut('settings', { key: 'cycles', value: state.cycles });
+      }
+
+      async function loadState() {
+        const [cats, subs, items, history, settings] = await Promise.all([
+          dbGetAll('categories'),
+          dbGetAll('subcategories'),
+          dbGetAll('items'),
+          dbGetAll('proposalHistory'),
+          dbGetAll('settings')
+        ]);
+        state.categories = cats.sort((a, b) => a.name.localeCompare(b.name));
+        state.subcategories = subs.sort((a, b) => a.name.localeCompare(b.name));
+        state.items = items.sort((a, b) => a.name.localeCompare(b.name));
+        state.history = history.sort((a, b) => b.timestamp - a.timestamp);
+        const cycleSetting = settings.find((s) => s.key === 'cycles');
+        state.cycles = cycleSetting && cycleSetting.value ? cycleSetting.value : {};
+        const langSetting = settings.find((s) => s.key === 'lang');
+        if (langSetting && (langSetting.value === 'fr' || langSetting.value === 'en')) {
+          state.lang = langSetting.value;
+          localStorage.setItem('randomizer_lang', state.lang);
+        }
+      }
+
+      async function seedIfEmpty() {
+        const cats = await dbGetAll('categories');
+        if (cats.length > 0) return;
+
+        const seedCats = [
+          { id: 'cat_act', name: 'Activités' },
+          { id: 'cat_meal', name: 'Repas' }
+        ];
+        const seedSubs = [
+          { id: 'sub_out', categoryId: 'cat_act', name: 'Extérieur' },
+          { id: 'sub_in', categoryId: 'cat_act', name: 'Intérieur' },
+          { id: 'sub_home', categoryId: 'cat_meal', name: 'Fait maison' }
+        ];
+        const seedItems = [
+          { id: 'it_walk', name: 'Faire une promenade', categoryId: 'cat_act', subcategoryId: 'sub_out', isParent: false, parentId: '' },
+          { id: 'it_bike', name: 'Faire du vélo', categoryId: 'cat_act', subcategoryId: 'sub_out', isParent: false, parentId: '' },
+          { id: 'it_games', name: 'Jouer aux jeux vidéo', categoryId: 'cat_act', subcategoryId: 'sub_in', isParent: true, parentId: '' },
+          { id: 'it_subnautica', name: 'Subnautica', categoryId: 'cat_act', subcategoryId: 'sub_in', isParent: false, parentId: 'it_games' },
+          { id: 'it_hades', name: 'Hades', categoryId: 'cat_act', subcategoryId: 'sub_in', isParent: false, parentId: 'it_games' },
+          { id: 'it_pasta', name: 'Pâtes au pesto', categoryId: 'cat_meal', subcategoryId: 'sub_home', isParent: false, parentId: '' },
+          { id: 'it_curry', name: 'Curry de légumes', categoryId: 'cat_meal', subcategoryId: 'sub_home', isParent: false, parentId: '' },
+          { id: 'it_pizza', name: 'Pizza maison', categoryId: 'cat_meal', subcategoryId: 'sub_home', isParent: false, parentId: '' }
+        ];
+
+        for (const c of seedCats) await dbPut('categories', c);
+        for (const s of seedSubs) await dbPut('subcategories', s);
+        for (const i of seedItems) await dbPut('items', i);
+      }
+
+      /* ================= HELPERS ================= */
+      function getCategoryName(id) {
+        const c = state.categories.find((x) => x.id === id);
+        return c ? c.name : '';
+      }
+      function getSubcategoryName(id) {
+        const s = state.subcategories.find((x) => x.id === id);
+        return s ? s.name : '';
+      }
+      function getItemById(id) {
+        return state.items.find((x) => x.id === id);
+      }
+      function getItemPath(item) {
+        const parts = [item.name];
+        let curr = item;
+        const visited = new Set([item.id]);
+        while (curr.parentId && !visited.has(curr.parentId)) {
+          visited.add(curr.parentId);
+          const p = getItemById(curr.parentId);
+          if (!p) break;
+          parts.unshift(p.name);
+          curr = p;
+        }
+        return parts;
+      }
+      function getCycleKey(catId, subId) {
+        return `${catId}::${subId || 'ALL'}`;
+      }
+      function getChildrenOf(parentId) {
+        return state.items.filter((i) => i.parentId === parentId);
+      }
+
+      /* Eligible leaf items for proposal pool */
+      function getEligibleLeaves(catId, subId) {
+        if (!catId) return [];
+        const inScope = state.items.filter((i) => {
+          if (i.categoryId !== catId) return false;
+          if (subId && i.subcategoryId !== subId) return false;
+          return true;
+        });
+        const leaves = [];
+        const seen = new Set();
+
+        function collect(item) {
+          if (!item || seen.has(item.id)) return;
+          if (item.isParent) {
+            const children = getChildrenOf(item.id);
+            children.forEach(collect);
+          } else {
+            seen.add(item.id);
+            leaves.push(item);
+          }
+        }
+        inScope.forEach(collect);
+        return leaves;
+      }
+
+      /* ================= TOAST & MODAL ================= */
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+      function askConfirm(message, onOk) {
+        document.getElementById('confirmTitle').textContent = t('confirmDeleteTitle');
+        document.getElementById('confirmMessage').textContent = message;
+        state.confirmCallback = onOk;
+        openModal('confirmModal');
+      }
+
+      /* ================= RENDERING ================= */
+      function applyTranslations() {
+        document.documentElement.lang = state.lang;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          el.textContent = t(el.dataset.i18n);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          el.placeholder = t(el.dataset.i18nPlaceholder);
+        });
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.lang === state.lang);
+        });
+      }
+
+      function renderSelectOptions() {
+        // Propose category
+        const propCat = document.getElementById('proposeCategory');
+        propCat.innerHTML = `<option value="">${t('chooseCategoryOption')}</option>` +
+          state.categories.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        if (state.categories.some((c) => c.id === state.selectedCatId)) {
+          propCat.value = state.selectedCatId;
+        } else {
+          state.selectedCatId = '';
+          propCat.value = '';
+        }
+
+        // Propose subcategory
+        const propSub = document.getElementById('proposeSubcategory');
+        const subsForCat = state.subcategories.filter((s) => s.categoryId === state.selectedCatId);
+        propSub.innerHTML = `<option value="">${t('allSubcategories')}</option>` +
+          subsForCat.map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+        propSub.disabled = !state.selectedCatId || subsForCat.length === 0;
+        if (subsForCat.some((s) => s.id === state.selectedSubId)) {
+          propSub.value = state.selectedSubId;
+        } else {
+          state.selectedSubId = '';
+          propSub.value = '';
+        }
+
+        // Item filter selects
+        const fCat = document.getElementById('filterItemCategory');
+        const prevFCat = fCat.value;
+        fCat.innerHTML = `<option value="">${t('optAll')}</option>` +
+          state.categories.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        if (state.categories.some((c) => c.id === prevFCat)) fCat.value = prevFCat;
+
+        const fSub = document.getElementById('filterItemSubcategory');
+        const prevFSub = fSub.value;
+        const filteredSubs = fCat.value ? state.subcategories.filter((s) => s.categoryId === fCat.value) : state.subcategories;
+        fSub.innerHTML = `<option value="">${t('optAll')}</option>` +
+          filteredSubs.map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+        if (filteredSubs.some((s) => s.id === prevFSub)) fSub.value = prevFSub;
+      }
+
+      function renderProposalView() {
+        const btnPropose = document.getElementById('btnPropose');
+        const btnReset = document.getElementById('btnResetCycle');
+        const progressWrap = document.getElementById('progressWrap');
+        const stage = document.getElementById('proposalStage');
+        const content = document.getElementById('proposalContent');
+
+        const leaves = getEligibleLeaves(state.selectedCatId, state.selectedSubId);
+        const key = getCycleKey(state.selectedCatId, state.selectedSubId);
+        const usedIds = new Set((state.cycles[key] || []).filter((id) => leaves.some((l) => l.id === id)));
+
+        btnPropose.disabled = !state.selectedCatId || leaves.length === 0;
+        btnReset.disabled = !state.selectedCatId || usedIds.size === 0;
+
+        if (state.selectedCatId) {
+          progressWrap.style.display = 'block';
+          const total = leaves.length;
+          const done = usedIds.size;
+          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+          document.getElementById('progressText').textContent = t('progressLabel', { done, total });
+          document.getElementById('progressPct').textContent = `${pct}%`;
+          document.getElementById('progressFill').style.width = `${pct}%`;
+        } else {
+          progressWrap.style.display = 'none';
+        }
+
+        if (!state.lastProposal) {
+          stage.classList.remove('has-result');
+          content.className = 'proposal-empty-text';
+          content.textContent = state.selectedCatId && leaves.length === 0 ? t('noEligibleItems') : t('proposalPrompt');
+        }
+
+        // History
+        const hList = document.getElementById('historyList');
+        if (state.history.length === 0) {
+          hList.innerHTML = `<div class="empty-state">${t('emptyHistory')}</div>`;
+        } else {
+          hList.innerHTML = state.history.slice(0, 30).map((h) => {
+            const dt = new Date(h.timestamp);
+            const timeStr = dt.toLocaleString(state.lang === 'en' ? 'en-US' : 'fr-FR', {
+              day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+            });
+            return `
+              <div class="history-row">
+                <div>
+                  <strong>${escapeHtml(h.path)}</strong>
+                  <div class="hint">${escapeHtml(h.categoryName)}${h.subcategoryName ? ' · ' + escapeHtml(h.subcategoryName) : ''}</div>
+                </div>
+                <span class="history-time">${timeStr}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderItemsList() {
+        const list = document.getElementById('itemsList');
+        const q = document.getElementById('filterItemSearch').value.trim().toLowerCase();
+        const catFilter = document.getElementById('filterItemCategory').value;
+        const subFilter = document.getElementById('filterItemSubcategory').value;
+        const typeFilter = document.getElementById('filterItemType').value;
+
+        const key = getCycleKey(state.selectedCatId, state.selectedSubId);
+        const proposedSet = new Set(state.cycles[key] || []);
+
+        let filtered = state.items.filter((item) => {
+          if (catFilter && item.categoryId !== catFilter) return false;
+          if (subFilter && item.subcategoryId !== subFilter) return false;
+          if (typeFilter === 'parent' && !item.isParent) return false;
+          if (typeFilter === 'leaf' && item.isParent) return false;
+          if (q && !item.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="empty-state">${t('emptyItems')}</div>`;
+          return;
+        }
+
+        // Order hierarchically: top-level items first, followed immediately by their children
+        const idsInFiltered = new Set(filtered.map((i) => i.id));
+        const ordered = [];
+        const added = new Set();
+
+        function pushWithChildren(item, depth) {
+          if (added.has(item.id)) return;
+          added.add(item.id);
+          ordered.push({ item, depth });
+          const children = filtered.filter((c) => c.parentId === item.id);
+          children.forEach((c) => pushWithChildren(c, depth + 1));
+        }
+
+        filtered.forEach((i) => {
+          if (!i.parentId || !idsInFiltered.has(i.parentId)) {
+            pushWithChildren(i, 0);
+          }
+        });
+
+        list.innerHTML = ordered.map(({ item, depth }) => {
+          const catName = getCategoryName(item.categoryId);
+          const subName = getSubcategoryName(item.subcategoryId);
+          const childrenCount = item.isParent ? getChildrenOf(item.id).length : 0;
+          const isProposed = !item.isParent && item.categoryId === state.selectedCatId && proposedSet.has(item.id);
+          return `
+            <div class="list-item ${depth > 0 ? 'is-child' : ''}">
+              <div class="item-main">
+                <div class="item-title">
+                  <span>${depth > 0 ? '↳ ' : ''}${escapeHtml(item.name)}</span>
+                  ${item.isParent ? `<span class="badge badge-parent">${t('badgeParent')} (${childrenCount})</span>` : ''}
+                  ${item.isParent && childrenCount === 0 ? `<span class="badge" style="background:#fee2e2;color:#b91c1c;">${t('badgeNoChildren')}</span>` : ''}
+                  ${isProposed ? `<span class="badge badge-done">✓ ${t('badgeProposed')}</span>` : ''}
+                </div>
+                <div class="item-meta">
+                  <span class="badge badge-cat">${escapeHtml(catName)}</span>
+                  ${subName ? `<span class="badge badge-sub">${escapeHtml(subName)}</span>` : ''}
+                </div>
+              </div>
+              <div class="item-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-edit-item="${item.id}">${t('btnEdit')}</button>
+                <button type="button" class="btn btn-danger btn-sm" data-del-item="${item.id}">${t('btnDelete')}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCategoriesAndSubs() {
+        const cList = document.getElementById('categoriesList');
+        if (state.categories.length === 0) {
+          cList.innerHTML = `<div class="empty-state">${t('emptyCategories')}</div>`;
+        } else {
+          cList.innerHTML = state.categories.map((c) => {
+            const count = state.items.filter((i) => i.categoryId === c.id).length;
+            return `
+              <div class="list-item">
+                <div class="item-main">
+                  <div class="item-title">${escapeHtml(c.name)} <span class="badge badge-cat">${count}</span></div>
+                </div>
+                <div class="item-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-edit-cat="${c.id}">${t('btnEdit')}</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-cat="${c.id}">${t('btnDelete')}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const sList = document.getElementById('subcategoriesList');
+        if (state.subcategories.length === 0) {
+          sList.innerHTML = `<div class="empty-state">${t('emptySubcategories')}</div>`;
+        } else {
+          sList.innerHTML = state.subcategories.map((s) => `
+            <div class="list-item">
+              <div class="item-main">
+                <div class="item-title">${escapeHtml(s.name)}</div>
+                <div class="item-meta"><span class="badge badge-cat">${escapeHtml(getCategoryName(s.categoryId))}</span></div>
+              </div>
+              <div class="item-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-edit-sub="${s.id}">${t('btnEdit')}</button>
+                <button type="button" class="btn btn-danger btn-sm" data-del-sub="${s.id}">${t('btnDelete')}</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderDataStats() {
+        const parents = state.items.filter((i) => i.isParent).length;
+        document.getElementById('dataStats').innerHTML = `
+          <div class="stat-card"><div class="stat-value">${state.categories.length}</div><div class="stat-label">${t('statCategories')}</div></div>
+          <div class="stat-card"><div class="stat-value">${state.subcategories.length}</div><div class="stat-label">${t('statSubcategories')}</div></div>
+          <div class="stat-card"><div class="stat-value">${state.items.length}</div><div class="stat-label">${t('statItems')}</div></div>
+          <div class="stat-card"><div class="stat-value">${parents}</div><div class="stat-label">${t('statParents')}</div></div>
+        `;
+      }
+
+      function renderAll() {
+        applyTranslations();
+        renderSelectOptions();
+        renderProposalView();
+        renderItemsList();
+        renderCategoriesAndSubs();
+        renderDataStats();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ================= PROPOSAL ENGINE ================= */
+      async function runProposal() {
+        if (!state.selectedCatId) return;
+        const leaves = getEligibleLeaves(state.selectedCatId, state.selectedSubId);
+        if (leaves.length === 0) {
+          showToast(t('noEligibleItems'), 'warning');
+          return;
+        }
+
+        const key = getCycleKey(state.selectedCatId, state.selectedSubId);
+        let used = (state.cycles[key] || []).filter((id) => leaves.some((l) => l.id === id));
+        let remaining = leaves.filter((l) => !used.includes(l.id));
+
+        if (remaining.length === 0) {
+          used = [];
+          remaining = [...leaves];
+          showToast(t('toastCycleComplete'), 'warning');
+        }
+
+        const chosen = remaining[Math.floor(Math.random() * remaining.length)];
+        const pathArr = getItemPath(chosen);
+        const pathStr = pathArr.join(' > ');
+
+        // Rolling animation
+        const stage = document.getElementById('proposalStage');
+        const content = document.getElementById('proposalContent');
+        const btn = document.getElementById('btnPropose');
+        btn.disabled = true;
+        stage.classList.add('has-result', 'rolling');
+        stage.classList.remove('reveal');
+
+        let ticks = 0;
+        const interval = setInterval(() => {
+          const randItem = leaves[Math.floor(Math.random() * leaves.length)];
+          content.className = '';
+          content.innerHTML = `<div class="proposal-result-main">${escapeHtml(randItem.name)}</div>`;
+          ticks++;
+          if (ticks >= 7) {
+            clearInterval(interval);
+            stage.classList.remove('rolling');
+            stage.classList.add('reveal');
+
+            const parentsHtml = pathArr.length > 1
+              ? `<div class="proposal-breadcrumb">${escapeHtml(pathArr.slice(0, -1).join(' > '))} &rsaquo;</div>`
+              : '';
+            content.innerHTML = `${parentsHtml}<div class="proposal-result-main">${escapeHtml(pathArr[pathArr.length - 1])}</div>`;
+
+            // Persist cycle & history
+            used.push(chosen.id);
+            state.cycles[key] = used;
+            state.lastProposal = chosen;
+
+            const histEntry = {
+              id: uid('hist'),
+              itemId: chosen.id,
+              path: pathStr,
+              categoryName: getCategoryName(chosen.categoryId),
+              subcategoryName: getSubcategoryName(chosen.subcategoryId),
+              timestamp: Date.now()
+            };
+            state.history.unshift(histEntry);
+
+            Promise.all([
+              saveCycles(),
+              dbPut('proposalHistory', histEntry)
+            ]).then(() => {
+              renderProposalView();
+              renderItemsList();
+            });
+          }
+        }, 55);
+      }
+
+      /* ================= ITEM MODAL HELPERS ================= */
+      function populateItemModalSelects(catId, currentItemId = '', selectedSubId = '', selectedParentId = '') {
+        const catSel = document.getElementById('itemCategory');
+        catSel.innerHTML = state.categories.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        catSel.value = catId || (state.categories[0] ? state.categories[0].id : '');
+
+        const activeCat = catSel.value;
+        const subSel = document.getElementById('itemSubcategory');
+        const subs = state.subcategories.filter((s) => s.categoryId === activeCat);
+        subSel.innerHTML = `<option value="">${t('noneOption')}</option>` +
+          subs.map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+        subSel.value = subs.some((s) => s.id === selectedSubId) ? selectedSubId : '';
+
+        const parentSel = document.getElementById('itemParent');
+        const parents = state.items.filter((i) => i.isParent && i.categoryId === activeCat && i.id !== currentItemId);
+        parentSel.innerHTML = `<option value="">${t('noneOption')}</option>` +
+          parents.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+        parentSel.value = parents.some((p) => p.id === selectedParentId) ? selectedParentId : '';
+      }
+
+      function openItemModal(item = null) {
+        if (state.categories.length === 0) {
+          showToast(t('toastNeedCategory'), 'warning');
+          return;
+        }
+        document.getElementById('itemNameError').textContent = '';
+        document.getElementById('itemModalTitle').textContent = item ? t('modalEditItem') : t('modalAddItem');
+        document.getElementById('itemId').value = item ? item.id : '';
+        document.getElementById('itemName').value = item ? item.name : '';
+        document.getElementById('itemIsParent').checked = item ? Boolean(item.isParent) : false;
+        populateItemModalSelects(
+          item ? item.categoryId : state.selectedCatId || state.categories[0].id,
+          item ? item.id : '',
+          item ? item.subcategoryId : '',
+          item ? item.parentId : ''
+        );
+        openModal('itemModal');
+      }
+
+      /* ================= EVENTS ================= */
+      // Language switcher
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          state.lang = btn.dataset.lang;
+          localStorage.setItem('randomizer_lang', state.lang);
+          await dbPut('settings', { key: 'lang', value: state.lang });
+          renderAll();
+        });
+      });
+
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.nav-tab').forEach((t) => t.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
+          if (tab.dataset.tab === 'data') renderDataStats();
+        });
+      });
+
+      // Close modals
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) bd.classList.remove('open');
+        });
+      });
+
+      // Confirm modal OK
+      document.getElementById('confirmOkBtn').addEventListener('click', async () => {
+        const fn = state.confirmCallback;
+        state.confirmCallback = null;
+        closeModal('confirmModal');
+        if (fn) await fn();
+      });
+
+      // Proposal selectors & buttons
+      document.getElementById('proposeCategory').addEventListener('change', (e) => {
+        state.selectedCatId = e.target.value;
+        state.selectedSubId = '';
+        state.lastProposal = null;
+        renderSelectOptions();
+        renderProposalView();
+        renderItemsList();
+      });
+      document.getElementById('proposeSubcategory').addEventListener('change', (e) => {
+        state.selectedSubId = e.target.value;
+        state.lastProposal = null;
+        renderProposalView();
+      });
+      document.getElementById('btnPropose').addEventListener('click', runProposal);
+      document.getElementById('btnResetCycle').addEventListener('click', async () => {
+        const key = getCycleKey(state.selectedCatId, state.selectedSubId);
+        state.cycles[key] = [];
+        state.lastProposal = null;
+        await saveCycles();
+        renderProposalView();
+        renderItemsList();
+        showToast(t('toastCycleReset'), 'success');
+      });
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        if (state.history.length === 0) return;
+        askConfirm(t('confirmClearHistory'), async () => {
+          await dbClear('proposalHistory');
+          state.history = [];
+          renderProposalView();
+          showToast(t('toastDeleted'), 'success');
+        });
+      });
+
+      // Item filters
+      document.getElementById('filterItemSearch').addEventListener('input', renderItemsList);
+      document.getElementById('filterItemCategory').addEventListener('change', () => {
+        renderSelectOptions();
+        renderItemsList();
+      });
+      document.getElementById('filterItemSubcategory').addEventListener('change', renderItemsList);
+      document.getElementById('filterItemType').addEventListener('change', renderItemsList);
+
+      // Item CRUD
+      document.getElementById('btnAddItem').addEventListener('click', () => openItemModal(null));
+      document.getElementById('itemCategory').addEventListener('change', (e) => {
+        populateItemModalSelects(e.target.value, document.getElementById('itemId').value);
+      });
+      document.getElementById('itemForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('itemId').value || uid('it');
+        const name = document.getElementById('itemName').value.trim();
+        const errEl = document.getElementById('itemNameError');
+        if (!name) {
+          errEl.textContent = t('errRequired');
+          return;
+        }
+        const parentId = document.getElementById('itemParent').value;
+        if (parentId && parentId === id) {
+          errEl.textContent = t('errInvalidParent');
+          return;
+        }
+        const record = {
+          id,
+          name,
+          categoryId: document.getElementById('itemCategory').value,
+          subcategoryId: document.getElementById('itemSubcategory').value,
+          isParent: document.getElementById('itemIsParent').checked,
+          parentId
+        };
+        await dbPut('items', record);
+        await loadState();
+        closeModal('itemModal');
+        renderAll();
+        showToast(t('toastSaved'), 'success');
+      });
+
+      document.getElementById('itemsList').addEventListener('click', (e) => {
+        const editId = e.target.dataset.editItem;
+        const delId = e.target.dataset.delItem;
+        if (editId) {
+          const item = getItemById(editId);
+          if (item) openItemModal(item);
+        } else if (delId) {
+          const item = getItemById(delId);
+          if (!item) return;
+          askConfirm(t('confirmDeleteItem', { name: item.name }), async () => {
+            // Detach children gracefully
+            const children = getChildrenOf(delId);
+            for (const c of children) {
+              c.parentId = '';
+              await dbPut('items', c);
+            }
+            await dbDelete('items', delId);
+            await loadState();
+            renderAll();
+            showToast(t('toastDeleted'), 'success');
+          });
+        }
+      });
+
+      // Category CRUD
+      document.getElementById('btnAddCategory').addEventListener('click', () => {
+        document.getElementById('categoryNameError').textContent = '';
+        document.getElementById('categoryModalTitle').textContent = t('modalAddCategory');
+        document.getElementById('categoryId').value = '';
+        document.getElementById('categoryName').value = '';
+        openModal('categoryModal');
+      });
+      document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('categoryName').value.trim();
+        if (!name) {
+          document.getElementById('categoryNameError').textContent = t('errRequired');
+          return;
+        }
+        const id = document.getElementById('categoryId').value || uid('cat');
+        await dbPut('categories', { id, name });
+        await loadState();
+        closeModal('categoryModal');
+        renderAll();
+        showToast(t('toastSaved'), 'success');
+      });
+      document.getElementById('categoriesList').addEventListener('click', (e) => {
+        const editId = e.target.dataset.editCat;
+        const delId = e.target.dataset.delCat;
+        if (editId) {
+          const cat = state.categories.find((c) => c.id === editId);
+          if (!cat) return;
+          document.getElementById('categoryNameError').textContent = '';
+          document.getElementById('categoryModalTitle').textContent = t('modalEditCategory');
+          document.getElementById('categoryId').value = cat.id;
+          document.getElementById('categoryName').value = cat.name;
+          openModal('categoryModal');
+        } else if (delId) {
+          const cat = state.categories.find((c) => c.id === delId);
+          if (!cat) return;
+          askConfirm(t('confirmDeleteCategory', { name: cat.name }), async () => {
+            for (const s of state.subcategories.filter((x) => x.categoryId === delId)) {
+              await dbDelete('subcategories', s.id);
+            }
+            for (const i of state.items.filter((x) => x.categoryId === delId)) {
+              await dbDelete('items', i.id);
+            }
+            await dbDelete('categories', delId);
+            await loadState();
+            renderAll();
+            showToast(t('toastDeleted'), 'success');
+          });
+        }
+      });
+
+      // Subcategory CRUD
+      document.getElementById('btnAddSubcategory').addEventListener('click', () => {
+        if (state.categories.length === 0) {
+          showToast(t('toastNeedCategory'), 'warning');
+          return;
+        }
+        document.getElementById('subcategoryNameError').textContent = '';
+        document.getElementById('subcategoryModalTitle').textContent = t('modalAddSubcategory');
+        document.getElementById('subcategoryId').value = '';
+        document.getElementById('subcategoryName').value = '';
+        const sel = document.getElementById('subcategoryCategory');
+        sel.innerHTML = state.categories.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        openModal('subcategoryModal');
+      });
+      document.getElementById('subcategoryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('subcategoryName').value.trim();
+        if (!name) {
+          document.getElementById('subcategoryNameError').textContent = t('errRequired');
+          return;
+        }
+        const id = document.getElementById('subcategoryId').value || uid('sub');
+        const categoryId = document.getElementById('subcategoryCategory').value;
+        await dbPut('subcategories', { id, categoryId, name });
+        await loadState();
+        closeModal('subcategoryModal');
+        renderAll();
+        showToast(t('toastSaved'), 'success');
+      });
+      document.getElementById('subcategoriesList').addEventListener('click', (e) => {
+        const editId = e.target.dataset.editSub;
+        const delId = e.target.dataset.delSub;
+        if (editId) {
+          const sub = state.subcategories.find((s) => s.id === editId);
+          if (!sub) return;
+          document.getElementById('subcategoryNameError').textContent = '';
+          document.getElementById('subcategoryModalTitle').textContent = t('modalEditSubcategory');
+          document.getElementById('subcategoryId').value = sub.id;
+          document.getElementById('subcategoryName').value = sub.name;
+          const sel = document.getElementById('subcategoryCategory');
+          sel.innerHTML = state.categories.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+          sel.value = sub.categoryId;
+          openModal('subcategoryModal');
+        } else if (delId) {
+          const sub = state.subcategories.find((s) => s.id === delId);
+          if (!sub) return;
+          askConfirm(t('confirmDeleteSubcategory', { name: sub.name }), async () => {
+            for (const i of state.items.filter((x) => x.subcategoryId === delId)) {
+              i.subcategoryId = '';
+              await dbPut('items', i);
+            }
+            await dbDelete('subcategories', delId);
+            await loadState();
+            renderAll();
+            showToast(t('toastDeleted'), 'success');
+          });
+        }
+      });
+
+      // Export JSON
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const payload = {
+          app: 'Randomizer',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          categories: state.categories,
+          subcategories: state.subcategories,
+          items: state.items,
+          proposalHistory: state.history,
+          cycles: state.cycles
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `randomizer-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(t('toastExportSuccess'), 'success');
+      });
+
+      // Import JSON
+      document.getElementById('btnImportJson').addEventListener('click', async () => {
+        const fileInput = document.getElementById('importFileInput');
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+          showToast(t('toastSelectFile'), 'warning');
+          return;
+        }
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!Array.isArray(data.categories) || !Array.isArray(data.items)) {
+            throw new Error('Invalid schema');
+          }
+          const mode = document.getElementById('importMode').value;
+          if (mode === 'replace') {
+            await Promise.all([
+              dbClear('categories'),
+              dbClear('subcategories'),
+              dbClear('items'),
+              dbClear('proposalHistory')
+            ]);
+          }
+          for (const c of data.categories) await dbPut('categories', c);
+          if (Array.isArray(data.subcategories)) {
+            for (const s of data.subcategories) await dbPut('subcategories', s);
+          }
+          for (const i of data.items) await dbPut('items', i);
+          if (Array.isArray(data.proposalHistory)) {
+            for (const h of data.proposalHistory) await dbPut('proposalHistory', h);
+          }
+          if (data.cycles && typeof data.cycles === 'object') {
+            state.cycles = mode === 'replace' ? data.cycles : { ...state.cycles, ...data.cycles };
+            await saveCycles();
+          }
+          fileInput.value = '';
+          await loadState();
+          renderAll();
+          showToast(t('toastImportSuccess'), 'success');
+        } catch (err) {
+          showToast(t('toastImportInvalid'), 'error');
+        }
+      });
+
+      /* ================= INIT ================= */
+      async function init() {
+        db = await openDB();
+        await seedIfEmpty();
+        await loadState();
+        renderAll();
+      }
+
+      init().catch((err) => {
+        console.error('Failed to initialize app:', err);
+      });
+    })();
+  </script>
+</body>
+</html>
